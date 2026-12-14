@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flow Note</title>
+<meta name="claude:search" content="A minimal mobile journal app styled like sticky notes, designed on a 440 x 956 phone screen. It opens with a splash screen and a four-step onboarding. Thoughts are captured on pinned paper notes, clarified one at a time, converted into action steps, then executed as narrow checklists with live progress. Similar to a Getting Things Done inbox or a sticky-note notes app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f5f5f5;--card:#fff;--ink:#111;--mute:#8b8b8b;--line:#e7e7e7;--grid:rgba(0,0,0,.035);--chip:#e6e6e6;--chipon:#d2d2d2;--y:#fdee6c;--o:#f6c36b;--g:#b4f08a;--b:#bcdcf7;--ed:#e8eff6;--edt:#2f7fc1;--dl:#f6e6e6;--dlt:#d24b4b;--sh:rgba(0,0,0,.09);
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--card:#1d1d1d;--ink:#f2f2f2;--mute:#8d8d8d;--line:#2d2d2d;--grid:rgba(255,255,255,.04);--chip:#2a2a2a;--chipon:#444;--ed:#1e2a36;--edt:#7ab6ec;--dl:#33201f;--dlt:#ef7d7d;--sh:rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--card:#1d1d1d;--ink:#f2f2f2;--mute:#8d8d8d;--line:#2d2d2d;--grid:rgba(255,255,255,.04);--chip:#2a2a2a;--chipon:#444;--ed:#1e2a36;--edt:#7ab6ec;--dl:#33201f;--dlt:#ef7d7d;--sh:rgba(0,0,0,.4);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 14px/1.5 "IBM Plex Mono",ui-monospace,monospace}
+.device{display:flex;flex-direction:column;width:100%;height:100%;position:relative;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:110px 110px}
+.sb,.hi,.isl{display:none}
+header{padding:18px 22px 6px;max-width:560px;width:100%;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 32px/1 Caveat,cursive}
+.dash{display:flex;gap:5px}.dash i{width:22px;height:4px;border-radius:9px;background:var(--chip)}.dash i.on{background:var(--ink)}
+h1{font:600 20px/1.2 "IBM Plex Mono",monospace;margin:20px 0 2px}
+header p{margin:0;color:var(--mute);font-size:13px}
+main{flex:1;overflow-y:auto;padding:16px 22px 150px;max-width:560px;width:100%;margin:0 auto}
+.note{--nc:var(--y);position:relative;background:var(--nc);color:#111;border-radius:4px;padding:34px 18px 16px;box-shadow:0 12px 26px var(--sh);transform:rotate(var(--r,0deg));z-index:1}
+.note::before{content:"";position:absolute;inset:0 0 auto 0;height:20%;background:rgba(255,255,255,.35);border-radius:4px 4px 0 0}
+.pin{position:absolute;top:-9px;left:50%;margin-left:-11px;width:22px;height:30px;color:#111;z-index:3}
+.hand{font:600 26px/1.15 Caveat,cursive;margin:0;white-space:pre-wrap;word-break:break-word;position:relative}
+.kind{display:block;margin-top:12px;font-size:11px;color:rgba(0,0,0,.5)}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:none}
+textarea:focus,input:focus{border-color:var(--ink)}
+.note textarea{background:transparent;border:0;padding:0;color:#111;font:600 28px/1.15 Caveat,cursive;min-height:120px;resize:none;position:relative}
+.note textarea::placeholder{color:rgba(0,0,0,.4)}
+button{font:inherit;cursor:pointer;border:0;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn{width:100%;background:var(--ink);color:var(--bg);border-radius:999px;padding:16px;font-weight:500;font-size:15px}
+.chips{display:flex;gap:8px;margin:20px 0 14px}
+.chip{background:var(--chip);color:var(--mute);border-radius:12px;padding:10px 16px;flex:1}
+.chip.on{background:var(--chipon);color:var(--ink);font-weight:600}
+.ed,.dl{width:100%;border-radius:12px;padding:12px;font-size:14px}
+.ed{background:var(--ed);color:var(--edt)}.dl{background:var(--dl);color:var(--dlt)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 14px}.sec b{font-weight:600;font-size:16px}
+.sm{color:var(--mute);font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px}
+.cell{display:flex;flex-direction:column;gap:8px}.cell .note{margin-bottom:6px;min-height:120px}
+.cell .hand{font-size:22px}
+.stack{position:relative;margin:8px 14px 22px 0}
+.stack::before,.stack::after{content:"";position:absolute;border-radius:4px;display:none}
+.stack::before{inset:8px -14px -12px 12px;background:var(--g)}.stack::after{inset:4px -7px -6px 6px;background:var(--o)}
+.st3::before,.st2::after,.st3::after{display:block}
+.stack .note{min-height:170px}
+.stack .hand{font-size:30px}
+.panel{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 6px 24px var(--sh);margin-bottom:18px}
+.lbl{color:var(--mute);font-size:12px;margin:0 0 8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.link{background:none;color:var(--mute);text-decoration:underline;padding:10px;width:100%;font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:44px 20px;font-size:13px}
+.empty .hand{font-size:30px;color:var(--ink);margin-bottom:6px}
+.ptitle{border-radius:14px;padding:10px 14px;margin-bottom:14px;color:#111}
+.ptitle .hand{font-size:26px}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.plus{width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px;flex:none;line-height:1}
+.srow{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.num{width:24px;height:24px;border-radius:50%;background:var(--chip);font-size:12px;display:grid;place-items:center;flex:none}
+.srow span.t{flex:1;word-break:break-word}
+.x{background:none;color:var(--mute);padding:6px 8px;font-size:15px}
+.hero{background:var(--ink);color:var(--bg);border-radius:28px;padding:22px;margin-bottom:18px}
+.hero .big{font:600 44px/1 "IBM Plex Mono",monospace}
+.hero .sm{color:var(--bg);opacity:.65}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden;margin:12px 0 4px}
+.hero .bar{background:rgba(128,128,128,.4)}
+.bar i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .35s ease}
+.pr{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.step{padding:12px 0 2px;border-top:1px solid var(--line)}.step:first-of-type{border-top:0}
+.sh,.tk{display:flex;gap:12px;align-items:center;min-height:36px}
+.sh b{flex:1;font-weight:600;word-break:break-word}.tk{padding-left:34px}.tk span{flex:1;word-break:break-word}
+.done>b,.done>span{text-decoration:line-through;color:var(--mute)}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;flex:none;margin:0;cursor:pointer;background:transparent}
+input[type=checkbox]:checked{background:var(--ink);box-shadow:inset 0 0 0 4px var(--card)}
+.sub{padding:4px 0 8px 34px}.sub input{padding:9px 12px;font-size:13px}.sub .plus{width:38px;height:38px;font-size:18px}
+nav{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:420px;margin:0 auto;background:var(--card);border-radius:999px;padding:6px;display:flex;gap:4px;box-shadow:0 10px 30px var(--sh);z-index:5}
+nav button{flex:1;background:none;color:var(--mute);border-radius:999px;padding:8px 2px 7px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--ink);color:var(--bg)}
+nav .n{position:absolute;top:2px;right:14px;background:var(--dlt);color:#fff;border-radius:99px;font-size:10px;min-width:16px;height:16px;line-height:16px;padding:0 4px}
+.fab{position:fixed;right:22px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--card);border-radius:14px;padding:13px 18px;box-shadow:0 8px 24px var(--sh);z-index:4;font-weight:500}
+.ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:110px 110px;transition:opacity .5s ease,visibility .5s}
+.ov.off{opacity:0;visibility:hidden}
+.fan{position:relative}
+.fn{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1/1.05;margin:-24% 0 0 -23%;background:var(--nc);border-radius:4px;box-shadow:0 12px 26px var(--sh);padding:26px 12px 8px;color:#111;transform:rotate(var(--r)) translate(var(--x),var(--y))}
+.fn::before{content:"";position:absolute;inset:0 0 auto;height:20%;background:rgba(255,255,255,.35);border-radius:4px 4px 0 0}
+.fn .hand{font-size:21px;line-height:1.1}
+.splash{z-index:22;align-items:center;justify-content:center;gap:12px}
+.splash .fan{width:260px;height:200px}
+.splash .logo{font-size:60px}
+.splash p{color:var(--mute);font-size:13px;margin:0}
+.onb{z-index:21;padding-top:70px}
+.onb .logo{text-align:center;font-size:32px}
+.onb .skip{position:absolute;top:74px;right:22px;background:none;color:var(--mute);padding:8px}
+.onb .art{flex:1;display:grid;place-items:center}
+.onb .fan{width:340px;height:300px}
+.onb .sheet{background:var(--card);border-radius:36px 36px 0 0;padding:30px 26px 44px;text-align:center;box-shadow:0 -10px 40px var(--sh)}
+.onb h2{font:600 24px/1.2 "IBM Plex Mono",monospace;margin:0 0 10px}
+.onb .sheet p{color:var(--mute);margin:0 auto 22px;max-width:300px}
+.onb .dash{justify-content:center;margin-bottom:24px}.onb .dash i{width:34px}
+@media (min-width:521px){
+ body{background:color-mix(in srgb,var(--ink) 9%,var(--bg));overflow:hidden}
+ .device{position:fixed;left:50%;top:50%;width:440px;height:956px;border-radius:58px;transform:translate(-50%,-50%) scale(var(--s,1));box-shadow:0 0 0 10px #111,0 30px 80px rgba(0,0,0,.25)}
+ .sb{display:flex;justify-content:space-between;align-items:center;padding:18px 36px 0;height:58px;flex:none;font-weight:600;font-size:17px;position:relative;z-index:25}
+ .sb svg{fill:currentColor}
+ .isl{display:block;position:absolute;top:12px;left:50%;margin-left:-63px;width:126px;height:36px;border-radius:20px;background:#000;z-index:30}
+ .hi{display:block;position:absolute;bottom:8px;left:50%;margin-left:-70px;width:140px;height:5px;border-radius:9px;background:var(--ink);z-index:30}
+ nav{bottom:28px}
+ .fab{bottom:108px}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="device" id="dev"><div class="sb"><span>9:41</span><i class="isl"></i><svg width="62" height="14" viewBox="0 0 62 14" aria-hidden="true"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.5" width="3" height="7.5" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><rect x="37.5" y="0.5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="40" y="3" width="18" height="7" rx="2"/></svg></div>
+<header><div class="top"><button class="logo" data-a="intro" aria-label="Replay intro" style="background:none;padding:0;color:inherit">Flow Note</button><div class="dash" id="dash" aria-hidden="true"></div></div><h1 id="ttl"></h1><p id="sub"></p></header>
+<main id="main"></main>
+<nav id="nav"></nav><div class="ov splash" id="splash"></div><div class="ov onb" id="onb"></div><i class="hi"></i></div>
+<script>
+var KEY='flow-journal-v1';
+var S={items:[],tab:1,kind:'Thought'},drafts={};
+try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&Array.isArray(p.items))S.items=p.items}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({items:S.items}))}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function by(st){return S.items.filter(function(i){return i.stage===st})}
+function find(id){return S.items.filter(function(i){return i.id===id})[0]}
+var PIN='<svg class="pin" viewBox="0 0 22 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="8" r="6" fill="currentColor"/><path d="M11 14v14M5 14h12"/></svg>';
+var COL={Thought:'var(--y)',Point:'var(--o)',Idea:'var(--g)'};
+var IC=['<path d="M4 20l4-1 11-11-3-3L5 16z"/>','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>','<path d="M4 8h14l-4-4M20 16H6l4 4"/>','<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'];
+var TABS=[{n:'Capture',s:'Write it down before it’s gone.'},{n:'Clarify',s:'What is this, and what should it become?'},{n:'Convert',s:'Turn each outcome into action steps.'},{n:'Execute',s:'Tick off small tasks. Watch progress move.'}];
+function stepP(s){return s.tasks.length?s.tasks.filter(function(t){return t.done}).length/s.tasks.length:(s.done?1:0)}
+function itemP(it){return it.steps.length?it.steps.reduce(function(a,s){return a+stepP(s)},0)/it.steps.length:0}
+function bar(p){var v=Math.round(p*100);return '<div class="bar" role="progressbar" aria-valuenow="'+v+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+v+'%"></i></div>'}
+function add(k,ph,a,id,s,cls){return '<div class="row'+(cls?' '+cls:'')+'"><input type="text" data-k="'+k+'" placeholder="'+ph+'" autocomplete="off"><button class="plus" aria-label="Add" data-a="'+a+'" data-id="'+id+'"'+(s?' data-s="'+s+'"':'')+'>+</button></div>'}
+function note(it,i){var r=((i%2?1:-1)*(0.5+(i%3)*0.4)).toFixed(1);return '<div class="note" style="--nc:'+COL[it.kind]+';--r:'+r+'deg">'+PIN+'<p class="hand">'+esc(it.text)+'</p><span class="kind">'+esc(it.kind)+'</span></div>'}
+
+function vCapture(){
+ var h='<div class="note" style="--nc:var(--y);--r:-1deg">'+PIN+'<textarea data-k="cap" placeholder="Thought, point or idea…" aria-label="New note"></textarea></div><div class="chips">';
+ ['Thought','Point','Idea'].forEach(function(k){h+='<button class="chip'+(S.kind===k?' on':'')+'" data-a="kind" data-id="'+k+'">'+k+'</button>'});
+ h+='</div><button class="btn" data-a="addcap">Save note</button>';
+ var l=by('capture').slice().reverse();
+ h+='<div class="sec"><b>All notes</b><span class="sm">'+l.length+' to clarify</span></div>';
+ if(!l.length)h+='<div class="empty"><p class="hand">Nothing here yet</p>Write your first note above.</div>';
+ else{h+='<div class="grid">';l.forEach(function(it,i){h+='<div class="cell">'+note(it,i)+'<button class="ed" data-a="goclarify" data-id="'+it.id+'">Clarify</button><button class="dl" data-a="del" data-id="'+it.id+'">Delete</button></div>'});h+='</div>'}
+ return h}
+function vClarify(){
+ var l=by('capture'),h='',n=by('note');
+ if(!l.length)h+='<div class="empty"><p class="hand">All clear</p>Nothing waiting. Capture a note to start.</div>';
+ else{var c=l[0];
+  h+='<div class="sec" style="margin-top:6px"><b>Up next</b><span class="sm">'+l.length+' waiting</span></div><div class="stack '+(l.length>2?'st3':l.length>1?'st2':'st1')+'">'+note(c,0).replace(/--r:[^"]*deg/,'--r:0deg')+'</div>';
+  h+='<div class="panel"><p class="lbl">What outcome do you want from this?</p><textarea data-k="out" style="min-height:80px" placeholder="e.g. Publish the landing page by Friday"></textarea><div style="margin-top:12px"><button class="btn" data-a="toconvert" data-id="'+c.id+'">Move to Convert</button></div><div class="g2"><button class="ed" data-a="note" data-id="'+c.id+'">Keep as note</button><button class="dl" data-a="del" data-id="'+c.id+'">Delete</button></div>'+(l.length>1?'<button class="link" data-a="skip" data-id="'+c.id+'">Skip for now</button>':'')+'</div>'}
+ if(n.length){h+='<div class="sec"><b>Kept notes</b><span class="sm">'+n.length+'</span></div>';n.forEach(function(it){h+='<div class="panel"><p class="hand" style="font-size:24px">'+esc(it.text)+'</p>'+(it.outcome?'<p class="sm" style="margin:6px 0 0">'+esc(it.outcome)+'</p>':'')+'<button class="link" data-a="del" data-id="'+it.id+'" style="text-align:left;padding:10px 0 0">Delete</button></div>'})}
+ return h}
+function vConvert(){
+ var l=by('convert'),h='';
+ if(!l.length)h+='<div class="empty"><p class="hand">Nothing to convert</p>Clarify a note and move it here.</div>';
+ l.forEach(function(it){
+  h+='<div class="panel"><div class="ptitle" style="background:var(--o)"><p class="hand">'+esc(it.outcome||it.text)+'</p></div>';
+  if(!it.steps.length)h+='<p class="lbl">Add the steps needed to get this done.</p>';
+  it.steps.forEach(function(s,i){h+='<div class="srow"><span class="num">'+(i+1)+'</span><span class="t">'+esc(s.text)+'</span><button class="x" aria-label="Remove step" data-a="delstep" data-id="'+it.id+'" data-s="'+s.id+'">✕</button></div>'});
+  h+='<div style="margin-top:10px">'+add('step:'+it.id,'Add an action step','addstep',it.id)+'</div>';
+  if(it.steps.length)h+='<div style="margin-top:14px"><button class="btn" data-a="start" data-id="'+it.id+'">Start executing</button></div>';
+  h+='<button class="link" data-a="del" data-id="'+it.id+'">Delete</button></div>'});
+ return h}
+function vExecute(){
+ var l=by('execute'),h='';
+ if(l.length){var all=l.reduce(function(a,i){return a+itemP(i)},0)/l.length;
+  h+='<div class="hero"><div class="sm">Overall progress</div><div class="big">'+Math.round(all*100)+'%</div>'+bar(all)+'<div class="sm">'+l.length+' active '+(l.length>1?'projects':'project')+'</div></div>'}
+ else h+='<div class="empty"><p class="hand">Nothing to do yet</p>Convert a note and start it.</div>';
+ l.forEach(function(it){var p=itemP(it);
+  h+='<div class="panel"><div class="ptitle" style="background:var(--g)"><p class="hand">'+esc(it.outcome||it.text)+'</p></div>'+bar(p)+'<div class="pr"><span>Progress</span><span>'+Math.round(p*100)+'%</span></div>';
+  it.steps.forEach(function(s){var n=s.tasks.length,d=s.tasks.filter(function(t){return t.done}).length,sd=n?d===n:s.done;
+   h+='<div class="step"><div class="sh'+(sd?' done':'')+'">'+(n?'':'<input type="checkbox" aria-label="Mark step done" data-a="togstep" data-id="'+it.id+'" data-s="'+s.id+'"'+(s.done?' checked':'')+'>')+'<b>'+esc(s.text)+'</b>'+(n?'<span class="sm">'+d+'/'+n+'</span>':'')+'</div>';
+   s.tasks.forEach(function(t){h+='<div class="tk'+(t.done?' done':'')+'"><input type="checkbox" aria-label="Mark task done" data-a="togtask" data-id="'+it.id+'" data-s="'+s.id+'" data-t="'+t.id+'"'+(t.done?' checked':'')+'><span>'+esc(t.text)+'</span><button class="x" aria-label="Remove task" data-a="deltask" data-id="'+it.id+'" data-s="'+s.id+'" data-t="'+t.id+'">✕</button></div>'});
+   h+=add('task:'+it.id+':'+s.id,'Add a small task','addtask',it.id,s.id,'sub')+'</div>'});
+  if(p>=1)h+='<div style="margin-top:14px"><button class="btn" data-a="archive" data-id="'+it.id+'">Complete project</button></div>';
+  h+='</div>'});
+ var dn=by('done');
+ if(dn.length){h+='<div class="sec"><b>Completed</b><span class="sm">'+dn.length+'</span></div>';dn.forEach(function(it){h+='<div class="panel done" style="padding:14px 18px"><span class="sm" style="text-decoration:line-through">✓ '+esc(it.outcome||it.text)+'</span></div>'})}
+ return h}
+
+function render(){
+ var act=document.activeElement,fk=act&&act.dataset?act.dataset.k:null;
+ var m=document.getElementById('main'),sc=m.scrollTop,t=TABS[S.tab-1];
+ m.innerHTML=[vCapture,vClarify,vConvert,vExecute][S.tab-1]()+(S.tab>1?'<button class="fab" data-a="new">+ New note</button>':'');
+ m.querySelectorAll('[data-k]').forEach(function(el){el.value=drafts[el.dataset.k]||''});
+ if(fk){var e=m.querySelector('[data-k="'+fk+'"]');if(e)e.focus()}
+ m.scrollTop=sc;
+ document.getElementById('ttl').textContent=t.n;document.getElementById('sub').textContent=t.s;
+ document.getElementById('dash').innerHTML=[1,2,3,4].map(function(i){return '<i'+(i===S.tab?' class="on"':'')+'></i>'}).join('');
+ var cnt=[by('capture').length,by('capture').length,by('convert').length,by('execute').length];
+ document.getElementById('nav').innerHTML=TABS.map(function(x,i){return '<button class="'+(S.tab===i+1?'on':'')+'" data-a="tab" data-id="'+(i+1)+'"><svg viewBox="0 0 24 24">'+IC[i]+'</svg>'+x.n+(cnt[i]&&i!==0?'<span class="n">'+cnt[i]+'</span>':'')+'</button>'}).join('');
+}
+function take(k){return (drafts[k]||'').trim()}
+function clear(k){drafts[k]=''}
+document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.k;if(k)drafts[k]=e.target.value});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('input[type=text]')){var b=e.target.parentNode.querySelector('button');if(b)b.click()}});
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-a]');if(!b)return;
+ var a=b.dataset.a,id=b.dataset.id,s=b.dataset.s,t=b.dataset.t,it=(a==='tab'||a==='kind'||a==='addcap'||a==='new')?null:find(id),v,st;
+ if(a==='tab'){S.tab=+id}
+ else if(a==='new'){S.tab=1;render();var ta=document.querySelector('[data-k="cap"]');if(ta)ta.focus();return}
+ else if(a==='kind'){S.kind=id}
+ else if(a==='addcap'){v=take('cap');if(!v)return;S.items.push({id:uid(),text:v,kind:S.kind,stage:'capture',outcome:'',steps:[]});clear('cap')}
+ else if(a==='goclarify'){S.items=S.items.filter(function(x){return x!==it});S.items.unshift(it);S.tab=2}
+ else if(a==='skip'){S.items=S.items.filter(function(x){return x!==it});S.items.push(it)}
+ else if(a==='toconvert'){it.outcome=take('out');it.stage='convert';clear('out')}
+ else if(a==='note'){it.outcome=take('out');it.stage='note';clear('out')}
+ else if(a==='del'){S.items=S.items.filter(function(x){return x.id!==id})}
+ else if(a==='addstep'){v=take('step:'+id);if(!v)return;it.steps.push({id:uid(),text:v,done:false,tasks:[]});clear('step:'+id)}
+ else if(a==='delstep'){it.steps=it.steps.filter(function(x){return x.id!==s})}
+ else if(a==='start'){it.stage='execute';S.tab=4}
+ else if(a==='togstep'){st=it.steps.filter(function(x){return x.id===s})[0];st.done=!st.done}
+ else if(a==='addtask'){var k='task:'+id+':'+s;v=take(k);if(!v)return;it.steps.filter(function(x){return x.id===s})[0].tasks.push({id:uid(),text:v,done:false});clear(k)}
+ else if(a==='togtask'){var tk=it.steps.filter(function(x){return x.id===s})[0].tasks.filter(function(x){return x.id===t})[0];tk.done=!tk.done}
+ else if(a==='deltask'){st=it.steps.filter(function(x){return x.id===s})[0];st.tasks=st.tasks.filter(function(x){return x.id!==t})}
+ else if(a==='archive'){it.stage='done'}
+ save();render();
+});
+var SEEN=false,obStep=0;try{SEEN=localStorage.getItem('fj-seen')==='1'}catch(e){}
+var OB=[{t:'Capture everything',d:'Write thoughts, points and ideas the moment they show up.',n:[['var(--o)','Weekly review'],['var(--y)','Gift for Ali'],['var(--g)','Learn Figma']]},
+{t:'Clarify what matters',d:'Decide what each note means and what outcome you want from it.',n:[['var(--o)','Is it actionable?'],['var(--b)','Outcome: launch my portfolio'],['var(--g)','Keep as note']]},
+{t:'Convert into steps',d:'Turn every outcome into clear, simple action steps.',n:[['var(--y)','1. Pick a template'],['var(--o)','2. Write the copy'],['var(--g)','3. Publish']]},
+{t:'Execute and see progress',d:'Tick off small tasks and watch your progress grow live.',n:[['var(--y)','✓ Pick a template'],['var(--g)','Portfolio 66%'],['var(--b)','✓ Write the copy']]}];
+function fan(n){var R=[-10,0,10],X=['-96px','0px','96px'],Y=['16px','-6px','16px'];return '<div class="fan">'+n.map(function(a,i){return '<div class="fn" style="--nc:'+a[0]+';--r:'+R[i]+'deg;--x:'+X[i]+';--y:'+Y[i]+';z-index:'+(i===1?2:1)+'">'+(i===1?PIN:'')+(a[1]?'<p class="hand">'+a[1]+'</p>':'')+'</div>'}).join('')+'</div>'}
+function renderOb(){var o=OB[obStep];document.getElementById('onb').innerHTML='<span class="logo">Flow Note</span><button class="skip" data-a="obskip">Skip</button><div class="art">'+fan(o.n)+'</div><div class="sheet"><h2>'+o.t+'</h2><p>'+o.d+'</p><div class="dash">'+[0,1,2,3].map(function(i){return '<i'+(i===obStep?' class="on"':'')+'></i>'}).join('')+'</div><button class="btn" data-a="obnext">'+(obStep===3?'Get started':'Next')+'</button></div>'}
+function endOb(){try{localStorage.setItem('fj-seen','1')}catch(e){}document.getElementById('onb').classList.add('off')}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;if(a==='obnext'){if(obStep<3){obStep++;renderOb()}else endOb()}else if(a==='obskip')endOb();else if(a==='intro'){obStep=0;renderOb();document.getElementById('onb').classList.remove('off')}});
+var spl=document.getElementById('splash');
+spl.innerHTML=fan([['var(--b)',''],['var(--y)',''],['var(--g)','']])+'<span class="logo">Flow Note</span><p>Capture. Clarify. Convert. Execute.</p>';
+renderOb();if(SEEN)document.getElementById('onb').classList.add('off');
+setTimeout(function(){spl.classList.add('off')},1800);
+function fit(){var d=document.getElementById('dev'),s=innerWidth>520?Math.min(1,(innerWidth-48)/440,(innerHeight-48)/956):1;d.style.setProperty('--s',s)}
+addEventListener('resize',fit);fit();
+render();
+</script>
+</body>
+</html>
